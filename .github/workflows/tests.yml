@@ -1,0 +1,33 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python: "3.10"
+            opencv: "opencv-contrib-python-headless==4.10.*"
+          - python: "3.13"
+            opencv: "opencv-contrib-python-headless>=5"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install
+        run: pip install "${{ matrix.opencv }}" numpy matplotlib pytest ruff
+      - name: Lint
+        run: ruff check .
+      - name: Cache DNN models
+        uses: actions/cache@v4
+        with:
+          path: models/*.tflite
+          key: mediapipe-models-v1
+      - name: Run every script headless
+        run: pytest -q
