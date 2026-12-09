@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# script results (images, videos, csv)
+outputs/
+
+# large DNN models downloaded on first use
+models/*.tflite
+!models/blaze_face_short_range.tflite
+models/*.onnx
+models/*.part
