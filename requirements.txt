@@ -1,0 +1,7 @@
+# Desktop (windows with cv2.imshow). The contrib build adds CascadeClassifier/HOG on OpenCV 5,
+# plus the KCF/CSRT trackers and AKAZE/BRISK.
+opencv-contrib-python>=4.8
+numpy>=1.24
+matplotlib>=3.7
+# Servers / CI: replace the first line with opencv-contrib-python-headless (never install both).
+pytest>=8
