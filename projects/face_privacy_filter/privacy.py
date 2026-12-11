@@ -25,8 +25,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import cv2
 import numpy as np
 
-from cv_helpers import close, data_path, grid, haar_cascade, max_frames, open_video, output_dir, show, show_frame, \
-    video_writer, wait
+from cv_helpers import FACE_VIDEO, close, data_path, grid, haar_cascade, max_frames, open_video, output_dir, show, \
+    show_frame, video_writer, wait
 from cv_models import BlazeFace
 
 Box = tuple[int, int, int, int]
@@ -108,7 +108,7 @@ def process_image(path: Path, finder: FaceFinder, effect: str) -> int:
 
 
 def process_video(source, finder: FaceFinder, effect: str, hold: int = 5) -> None:
-    cap = open_video(source)
+    cap = open_video(source, fallback=FACE_VIDEO)
     fps = cap.get(cv2.CAP_PROP_FPS) or 25
     ok, frame = cap.read()
     out_path = output_dir("privacy") / f"video_{effect}.mp4"
@@ -131,6 +131,8 @@ def process_video(source, finder: FaceFinder, effect: str, hold: int = 5) -> Non
         boxes = [t[0] for t in tracks]
         covered += bool(boxes)
         result = anonymise(frame, boxes, effect)
+        if not boxes:  # as in the original faceblur.py
+            cv2.putText(result, "No face found", (20, 50), cv2.FONT_HERSHEY_COMPLEX, 1, (0, 0, 255), 2)
         writer.write(result)
         show_frame("privacy video (q to quit)", result, i, save_every=100)
         if wait(1) == ord("q") or (limit and i >= limit):

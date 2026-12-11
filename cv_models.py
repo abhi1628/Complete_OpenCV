@@ -33,6 +33,13 @@ MODEL_URLS = {
     "efficientnet_lite0.tflite":
         "https://storage.googleapis.com/mediapipe-models/image_classifier/efficientnet_lite0/float32/latest/"
         "efficientnet_lite0.tflite",
+    # .task files are zip bundles holding several .tflite networks (see ensure_task_member)
+    "hand_landmarker.task":
+        "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/latest/"
+        "hand_landmarker.task",
+    "face_landmarker.task":
+        "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/"
+        "face_landmarker.task",
 }
 
 
@@ -53,6 +60,17 @@ def ensure_model(name: str) -> Path:
                            f"on a machine with internet access or copy the file into {MODELS}.") from exc
     tmp.replace(path)
     return path
+
+
+def ensure_task_member(task: str, member: str) -> Path:
+    """Extract one network from a MediaPipe .task bundle (a zip), downloading the bundle if needed."""
+    out = MODELS / Path(task).stem / member
+    if out.exists():
+        return out
+    with zipfile.ZipFile(ensure_model(task)) as z:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_bytes(z.read(member))
+    return out
 
 
 def embedded_labels(model_path: Path) -> list[str]:

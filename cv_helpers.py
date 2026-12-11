@@ -28,6 +28,8 @@ DATA = ROOT / "data"
 MODELS = ROOT / "models"
 OUTPUTS = ROOT / "outputs"
 SAMPLE_VIDEO = DATA / "video" / "vtest.mp4"
+HANDS_VIDEO = DATA / "video" / "hands.mp4"
+FACE_VIDEO = DATA / "video" / "megamind.mp4"
 
 _gui_ok: bool | None = None
 
@@ -184,30 +186,55 @@ def grid(images: list[np.ndarray], titles: list[str] | None = None, cols: int = 
 
 
 # --------------------------------------------------------------------------- video
-def open_video(source: str | int | None = None) -> cv2.VideoCapture:
-    """Open a webcam, file or URL, falling back to the bundled sample video.
+def open_video(source: str | int | Path | None = None, fallback: str | Path = SAMPLE_VIDEO) -> cv2.VideoCapture:
+    """Open a webcam, file or URL, falling back to a bundled sample video.
 
-    ``source=None`` means "webcam 0 if there is a GUI, otherwise the sample video".
-    A camera index that fails to open also falls back to the sample, so every
-    webcam demo still runs on a laptop without a camera or on a server.
+    ``source=None`` means "webcam 0 if there is a GUI, otherwise the fallback video".
+    A camera index that fails to open also falls back, so every webcam demo still runs on a
+    laptop without a camera or on a server. ``fallback`` defaults to data/video/vtest.mp4.
     """
+    fallback = Path(fallback)
     if source is None:
-        source = SAMPLE_VIDEO if is_headless() else 0
+        source = fallback if is_headless() else 0
     if isinstance(source, str) and source.isdigit():
         source = int(source)
     cap = cv2.VideoCapture(source if isinstance(source, int) else str(source))
     if not cap.isOpened() or not cap.read()[0]:
         cap.release()
-        if isinstance(source, int):
-            print(f"[info] camera {source} not available, using {SAMPLE_VIDEO.relative_to(ROOT)}")
-        else:
-            print(f"[info] could not open {source}, using {SAMPLE_VIDEO.relative_to(ROOT)}")
-        cap = cv2.VideoCapture(str(SAMPLE_VIDEO))
+        what = f"camera {source}" if isinstance(source, int) else str(source)
+        shown = fallback.relative_to(ROOT) if fallback.is_relative_to(ROOT) else fallback
+        print(f"[info] could not open {what}, using {shown}")
+        cap = cv2.VideoCapture(str(fallback))
         if not cap.isOpened():
-            raise FileNotFoundError(f"Sample video missing: {SAMPLE_VIDEO}")
+            raise FileNotFoundError(f"Sample video missing: {fallback}")
     else:
         cap.set(cv2.CAP_PROP_POS_FRAMES, 0)  # rewind the probe frame for files
     return cap
+
+
+def is_live(cap: cv2.VideoCapture) -> bool:
+    """True for a camera or stream (no known frame count) - used to mirror webcam frames like a selfie."""
+    return cap.get(cv2.CAP_PROP_FRAME_COUNT) <= 0
+
+
+class FPS:
+    """Smoothed frames-per-second counter (the originals divided by zero on the first frame)."""
+
+    def __init__(self, smoothing: float = 0.9):
+        import time
+
+        self._time = time.perf_counter
+        self._last = None
+        self.value = 0.0
+        self.smoothing = smoothing
+
+    def tick(self) -> float:
+        now = self._time()
+        if self._last is not None and now > self._last:
+            inst = 1.0 / (now - self._last)
+            self.value = inst if self.value == 0 else self.smoothing * self.value + (1 - self.smoothing) * inst
+        self._last = now
+        return self.value
 
 
 def video_writer(path: str | Path, fps: float, size: tuple[int, int]) -> cv2.VideoWriter:

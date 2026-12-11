@@ -1,5 +1,75 @@
 # Changes
 
+## 3.0.0 - seven repositories merged in
+
+Seven small repositories were folded into this one as projects. Each now has a README, runs without
+a webcam (sample clip fallback) and headless, and is covered by the tests. The original code of each
+is kept unchanged in the project's `original/` folder.
+
+### Where the repositories went
+
+| Old repository | New location |
+|---|---|
+| Hand-Tracker | `projects/hand_tracking/` (`track_hands.py`, `finger_counter.py`, `volume_control.py`) |
+| LeftHand_RightHand_Detector | `projects/hand_tracking/track_hands.py` (left/right banner) |
+| LED_Control_Arduino_with_Python | `projects/gesture_led_control/led_control.py` |
+| FacialLandmarks | `projects/facial_landmarks/face_mesh.py` |
+| Face_Morphing | `projects/face_morphing/` (`morph.py`, `morph_affine.py`); images in `data/faces/` |
+| blurface | `projects/face_privacy_filter/faceblur.py` |
+| cascade_classifiers | `projects/cascade_classifiers/run_cascades.py`; LBP files in `data/cascades/lbp/` |
+
+The MediaPipe hand and face models now run through `cv2.dnn` (`cv_landmarks.py`), so the
+`mediapipe` package is no longer needed. Its legacy `mp.solutions` API, which all the old hand and
+face scripts used, is deprecated and not available for every Python version.
+
+### Bugs fixed in the merged code
+
+**Hand-Tracker / LeftHand_RightHand_Detector**
+- No check for a failed camera read: `cv2.cvtColor(None)` crashed when the camera disconnected.
+- FPS as `1 / (cTime - pTime)` divided by zero when two frames had the same timestamp.
+- `mp.solutions.hands.Hands(mode, maxHands, ...)` with positional arguments breaks on newer
+  mediapipe versions, which added a `model_complexity` parameter in second place.
+- FingerCountingProject.py: Windows `folderPath`; `os.listdir` order is arbitrary, so the pictures
+  could be shown for the wrong count; 0 fingers showed `overlayList[-1]` by accident; the thumb test
+  assumed a right hand; comparing tip and joint y values fails as soon as the hand tilts.
+- VolumeHandControl.py: Windows-only (pycaw imported unconditionally); the volume was set in
+  decibels, so most of the bar did almost nothing; the pinch distance depended on how far the hand
+  was from the camera.
+
+**LED_Control_Arduino_with_Python**
+- ArduinoConnection.py opened `COM3` at import time, so the script crashed on any machine without
+  that board, and `ledLight(val)` was defined without `self`.
+- `pyfirmata` fails to import on Python 3.11+ (`inspect.getargspec` was removed); `pyfirmata2` is used.
+- The LEDs followed every flicker of the finger count; changes are now debounced.
+- HandTrackingModule.py was a duplicate of the Hand-Tracker one and was removed.
+
+**FacialLandmarks**
+- `cap.set` to 1100x1200, which most webcams reject; no exit key; an unused per-landmark loop.
+
+**Face_Morphing**
+- Hard-coded `C:\Users\...` paths and hand-typed point coordinates.
+- The second image was warped into the first image's size without being resized.
+- Blend weights `1 - i/300` and `(i + 1)/300` add up to more than 1.
+- Three points and one global affine transform are not a morph; `morph.py` now uses 468 landmarks
+  and a Delaunay triangulation, `morph_affine.py` keeps the fixed three-point version for comparison.
+
+**blurface**
+- Cascade path `'E:\PythonCodes\...'` with invalid escape sequences; `faces == ()` fails once a
+  face is found; detection on the colour frame; a fixed 91x91 kernel; no check for a failed read.
+
+**cascade_classifiers**
+- No code. The 17 Haar files were byte-identical to those in opencv-python and are loaded from
+  `cv2.data.haarcascades`; the 13 CUDA cascades need a CUDA build; the HOG cascade has not been
+  supported since OpenCV 3.0. The 5 LBP cascades were kept.
+
+### Added
+- `cv_landmarks.py`: palm detection, hand landmarks with tracking and handedness, face mesh, eye
+  aspect ratio, mouth ratio, head pose, Delaunay helper.
+- `cv_helpers.py`: `open_video(fallback=...)`, `is_live()`, `FPS`, `HANDS_VIDEO`, `FACE_VIDEO`.
+- `data/hands/`, `data/faces/`, `data/cascades/lbp/`, `data/video/hands.mp4` (built by `data/make_hand_clip.py`).
+- `face_privacy_filter/privacy.py` marks frames without a face, like the original faceblur.py.
+- Tests for finger counts, handedness and the face mesh measurements.
+
 ## 2.0.0 - restructure
 
 The repository was reorganised from 15 flat scripts into 18 numbered topic folders with theory

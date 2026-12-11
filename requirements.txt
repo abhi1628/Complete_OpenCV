@@ -5,3 +5,6 @@ numpy>=1.24
 matplotlib>=3.7
 # Servers / CI: replace the first line with opencv-contrib-python-headless (never install both).
 pytest>=8
+# Optional, only for two projects:
+#   pyfirmata2   gesture_led_control with a real Arduino
+#   pycaw        hand_tracking/volume_control.py changing the Windows system volume

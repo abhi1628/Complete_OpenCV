@@ -1,7 +1,7 @@
 # Complete OpenCV
 
 A structured course in computer vision with OpenCV and Python: 18 topics, each with a theory
-README and runnable scripts, followed by six end-to-end projects. Every script runs on a desktop
+README and runnable scripts, followed by eleven projects. Every script runs on a desktop
 (windows with `cv2.imshow`) or headless on a server, where results are written to `outputs/`.
 
 Tested on Python 3.10-3.13 with OpenCV 4.10, 4.13 and 5.1.
@@ -57,6 +57,13 @@ install both. Webcam scripts fall back to `data/video/vtest.mp4` when no camera 
 | [Face privacy filter](projects/face_privacy_filter/) | blurs or pixelates every face in photos and video | BlazeFace DNN + Haar, NMS, temporal smoothing |
 | [AR marker overlay](projects/ar_marker_overlay/) | draws 3-D content on an ArUco board; 0.4 deg median pose error | ArUco, solvePnP (IPPE), projectPoints, plane homography rendering |
 | [People counter](projects/people_counter/) | counts pedestrians crossing a line in each direction | EfficientDet via `cv2.dnn`, centroid tracking, line-crossing logic |
+| [Hand tracking](projects/hand_tracking/) | 21 hand landmarks, left/right, finger counter, pinch volume control | palm SSD + landmark model in `cv2.dnn`, rotated crops, landmark tracking |
+| [Gesture LED control](projects/gesture_led_control/) | fingers held up switch Arduino LEDs (simulated without a board) | finger counting, debouncing, Firmata |
+| [Facial landmarks](projects/facial_landmarks/) | 478-point face mesh, blink counter, mouth and head pose | face alignment, eye aspect ratio, solvePnP |
+| [Face morphing](projects/face_morphing/) | morphs one face into another | landmarks, Delaunay triangulation, piecewise affine warps |
+| [Cascade classifiers](projects/cascade_classifiers/) | Haar and LBP cascades compared on faces, eyes, plates, bodies | Viola-Jones, detectMultiScale tuning, region-restricted search |
+
+The last five come from separate repositories that were merged into this one (see [CHANGES.md](CHANGES.md)).
 
 <p>
 <img src="docs/images/document_scanner.jpg" width="49%">
@@ -64,6 +71,8 @@ install both. Webcam scripts fall back to `data/video/vtest.mp4` when no camera 
 <img src="docs/images/ar_overlay.jpg" width="32%">
 <img src="docs/images/people_counter.jpg" width="32%">
 <img src="docs/images/surveillance_heatmap.jpg" width="32%">
+<img src="docs/images/hand_tracking.jpg" width="98%">
+<img src="docs/images/face_mesh.jpg" width="98%">
 </p>
 
 ## Repository layout
@@ -71,12 +80,13 @@ install both. Webcam scripts fall back to `data/video/vtest.mp4` when no camera 
 ```
 Complete_OpenCV/
 ├── 01_getting_started/ ... 18_machine_learning/   topic folders: README.md + NN_name.py scripts
-├── projects/                                      six projects, each with its own README
+├── projects/                                      eleven projects, each with its own README
 ├── data/                                          sample images, videos, calibration and stitching sets
 ├── models/                                        DNN models (large ones download on first use)
 ├── docs/images/                                   result images used in the READMEs
 ├── cv_helpers.py                                  show/wait/load/open_video helpers, headless mode
 ├── cv_models.py                                   DNN pre/post-processing (anchors, NMS, labels)
+├── cv_landmarks.py                                hand and face landmark pipelines on cv2.dnn
 ├── tests/test_scripts.py                          runs every script headless
 ├── CHANGES.md                                     what changed from the original scripts, bugs fixed
 └── requirements.txt, pyproject.toml
@@ -86,11 +96,13 @@ Complete_OpenCV/
 
 ```bash
 pip install opencv-contrib-python-headless numpy matplotlib pytest
-pytest -q          # 93 tests, about 40 seconds once the DNN models are downloaded
+pytest -q          # 111 tests, about 45 seconds once the DNN models are downloaded
 ```
 
-`tests/test_scripts.py` runs all 86 lesson scripts and the six projects in headless mode and checks
-that the document scanner recovers the known page corners of the sample photo.
+`tests/test_scripts.py` runs all 86 lesson scripts and every project script in headless mode. It also
+checks that the document scanner recovers the known page corners of the sample photo, that the hand
+model counts the fingers and tells left from right on test photos, and that the face mesh gives a
+sensible eye ratio and head pose on a frontal portrait.
 
 ## OpenCV 4 vs 5
 

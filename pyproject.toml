@@ -1,14 +1,14 @@
 [project]
 name = "complete-opencv"
-version = "2.0.0"
-description = "OpenCV with Python: 18 topics with theory notes and runnable scripts, plus 6 projects"
+version = "3.0.0"
+description = "OpenCV with Python: 18 topics with theory notes and runnable scripts, plus 11 projects"
 requires-python = ">=3.10"
 dependencies = ["opencv-contrib-python>=4.8", "numpy>=1.24", "matplotlib>=3.7"]
 
 [tool.ruff]
 line-length = 120
 target-version = "py310"
-extend-exclude = ["outputs"]
+extend-exclude = ["outputs", "projects/*/original"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP"]
