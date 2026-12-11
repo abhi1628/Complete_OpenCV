@@ -14,3 +14,6 @@ models/*.tflite
 !models/blaze_face_short_range.tflite
 models/*.onnx
 models/*.part
+models/*.task
+models/hand_landmarker/
+models/face_landmarker/
