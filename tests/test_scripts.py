@@ -37,6 +37,8 @@ PROJECTS = [  # folder, script, arguments
     ("face_morphing", "morph.py", "--frames", "6"),
     ("face_morphing", "morph_affine.py", "--frames", "6"),
     ("cascade_classifiers", "run_cascades.py"),
+    ("emotion_detection", "emotion.py"),
+    ("emotion_detection", "emotion.py", "--image"),
 ]
 
 
@@ -126,3 +128,20 @@ def test_document_scanner_finds_true_corners():
     corners, _ = find_page(img)
     truth = np.array([[300, 120], [880, 190], [930, 820], [230, 760]], np.float32)
     assert np.abs(corners - truth).max() < 0.01 * max(img.shape[:2])
+
+
+def test_emotion_on_test_photos():
+    """Clear expressions in the bundled photos must get the right label."""
+    import cv2
+
+    sys.path.insert(0, str(ROOT))
+    sys.path.insert(0, str(ROOT / "projects" / "emotion_detection"))
+    from emotion import EMOTIONS, EmotionClassifier, FaceDetector
+
+    detector, classifier = FaceDetector("dnn"), EmotionClassifier()
+    for name, expected in [("emotions/test_1.jpg", "Happy"), ("emotions/test_3.jpg", "Angry"),
+                           ("faces/ledger.jpg", "Happy")]:
+        img = cv2.imread(str(ROOT / "data" / name))
+        gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+        (box,) = detector(img, gray)
+        assert EMOTIONS[int(classifier(gray, box).argmax())] == expected, name
