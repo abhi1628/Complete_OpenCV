@@ -6,9 +6,10 @@
 | `efficientdet_lite0.tflite` | 14 MB | object detection, 80 COCO classes | MediaPipe | Apache-2.0 |
 | `efficientnet_lite0.tflite` | 18 MB | image classification, 1000 ImageNet classes | MediaPipe | Apache-2.0 |
 | `hand_landmarker.task` | 7.8 MB | palm detection + 21 hand landmarks, handedness | MediaPipe | Apache-2.0 |
+| `emotion_cnn.onnx` | 1.3 MB | 7 facial expressions from a 48x48 grey face | trained on FER2013 in projects/emotion_detection, converted from Keras | MIT (this repository) |
 | `face_landmarker.task` | 3.8 MB | 478 face landmarks (the BlendShapes model inside is not used) | MediaPipe | Apache-2.0 |
 
-Only BlazeFace is committed. The others are downloaded from
+Only BlazeFace and the emotion model are committed. The others are downloaded from
 `storage.googleapis.com/mediapipe-models/` the first time a script needs them (or run
 `python models/download_models.py`). They are listed in `.gitignore`.
 
