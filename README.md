@@ -1,7 +1,7 @@
 # Complete OpenCV
 
 A structured course in computer vision with OpenCV and Python: 18 topics, each with a theory
-README and runnable scripts, followed by eleven projects. Every script runs on a desktop
+README and runnable scripts, followed by twelve projects. Every script runs on a desktop
 (windows with `cv2.imshow`) or headless on a server, where results are written to `outputs/`.
 
 Tested on Python 3.10-3.13 with OpenCV 4.10, 4.13 and 5.1.
@@ -62,8 +62,9 @@ install both. Webcam scripts fall back to `data/video/vtest.mp4` when no camera 
 | [Facial landmarks](projects/facial_landmarks/) | 478-point face mesh, blink counter, mouth and head pose | face alignment, eye aspect ratio, solvePnP |
 | [Face morphing](projects/face_morphing/) | morphs one face into another | landmarks, Delaunay triangulation, piecewise affine warps |
 | [Cascade classifiers](projects/cascade_classifiers/) | Haar and LBP cascades compared on faces, eyes, plates, bodies | Viola-Jones, detectMultiScale tuning, region-restricted search |
+| [Emotion detection](projects/emotion_detection/) | labels faces with one of 7 expressions in photos and video | CNN trained on FER2013, Keras to ONNX conversion, `cv2.dnn` |
 
-The last five come from separate repositories that were merged into this one (see [CHANGES.md](CHANGES.md)).
+The last six come from separate repositories that were merged into this one (see [CHANGES.md](CHANGES.md)).
 
 <p>
 <img src="docs/images/document_scanner.jpg" width="49%">
@@ -80,7 +81,7 @@ The last five come from separate repositories that were merged into this one (se
 ```
 Complete_OpenCV/
 ├── 01_getting_started/ ... 18_machine_learning/   topic folders: README.md + NN_name.py scripts
-├── projects/                                      eleven projects, each with its own README
+├── projects/                                      twelve projects, each with its own README
 ├── data/                                          sample images, videos, calibration and stitching sets
 ├── models/                                        DNN models (large ones download on first use)
 ├── docs/images/                                   result images used in the READMEs
@@ -96,13 +97,14 @@ Complete_OpenCV/
 
 ```bash
 pip install opencv-contrib-python-headless numpy matplotlib pytest
-pytest -q          # 111 tests, about 45 seconds once the DNN models are downloaded
+pytest -q          # 114 tests, about 50 seconds once the DNN models are downloaded
 ```
 
 `tests/test_scripts.py` runs all 86 lesson scripts and every project script in headless mode. It also
 checks that the document scanner recovers the known page corners of the sample photo, that the hand
 model counts the fingers and tells left from right on test photos, and that the face mesh gives a
-sensible eye ratio and head pose on a frontal portrait.
+sensible eye ratio and head pose on a frontal portrait, and that clear expressions get the right
+emotion label.
 
 ## OpenCV 4 vs 5
 

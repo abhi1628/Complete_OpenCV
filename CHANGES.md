@@ -1,5 +1,21 @@
 # Changes
 
+## 3.1.0 - Emotion_Detection merged in
+
+| Old repository | New location |
+|---|---|
+| Emotion_Detection | `projects/emotion_detection/` (`emotion.py`, `convert_model.py`); model in `models/emotion_cnn.onnx`; test photos in `data/emotions/` |
+
+- The Keras model `face_model.h5` was converted to ONNX (`convert_model.py`, output identical to
+  within 3e-7), so inference runs in `cv2.dnn` and TensorFlow is no longer needed.
+- Faces are cropped before classification. The notebooks resized whole photos to 48x48, so the
+  model mostly saw background; with the crop, the shouting face in `test_3.jpg` is "Angry", not "Fear".
+- Fixed: Windows model path in the webcam script; no check for a failed camera read; `model.predict`
+  per face per frame; README class order (Neutral is last in FER2013) and its `/ 255` scaling
+  (the model was trained on 0-255 values); "Natural" for "Neutral" in the notebooks.
+- Added BlazeFace as the default detector (Haar still available), probability bars, smoothing of
+  the label over frames, and a test that checks the labels of clear expressions.
+
 ## 3.0.0 - seven repositories merged in
 
 Seven small repositories were folded into this one as projects. Each now has a README, runs without
