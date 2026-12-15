@@ -13,6 +13,7 @@
 | `video/hands.mp4` | 12 s, 640x480, built from the six hand photos with zoom and drift | `make_hand_clip.py` |
 | `faces/*.jpg` | portraits for face morphing and the face mesh | Face_Morphing repository (repository author) |
 | `cascades/lbp/*.xml` | five LBP cascades (frontal face, improved, profile, cat face, silverware) | OpenCV `data/lbpcascades` (BSD/Apache-2.0), via cascade_classifiers |
+| `emotions/test_1-4.jpg` | test photos for emotion detection, resized to at most 640 px | Emotion_Detection repository (repository author) |
 | `licenseplate_motion.jpg` | car with a number plate, for the plate cascade | OpenCV `samples/data` |
 | `document_photo.jpg` | rendered photo of a page for the document scanner | `projects/document_scanner/make_sample.py` |
 
